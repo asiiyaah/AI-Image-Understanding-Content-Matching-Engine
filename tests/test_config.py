@@ -21,7 +21,7 @@ def test_settings_require_database_and_jwt_configuration(monkeypatch: pytest.Mon
     monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
 
     with pytest.raises(ValidationError):
-        Settings()
+        Settings(_env_file=None)
 
 
 @pytest.mark.parametrize(
