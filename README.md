@@ -120,8 +120,11 @@ The first successful download pins source URLs in the manifest; use
 ## Development Status
 
 Core APIs, vector search, mismatch guard, review routes, and the seed mechanism
-are implemented incrementally. Background AI processing and evaluation are
-still in progress; seeded images currently enter the database with `queued`
+are implemented. Image uploads now enqueue a Celery task for vision analysis,
+embedding, metadata persistence, and AI usage tracking. The task behavior is
+covered by automated tests, but a live run against Ollama and a Celery worker
+has not yet been recorded. Evaluation and processing of existing seeded images
+remain in progress; seeded images initially enter the database with `queued`
 status.
 
 ## Local Setup
