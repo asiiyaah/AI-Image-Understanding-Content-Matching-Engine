@@ -9,5 +9,6 @@ redis
 pgvector
 python-multipart
 email-validator
+PyJWT
 pytest
 httpx
