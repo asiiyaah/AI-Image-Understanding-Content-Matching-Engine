@@ -19,6 +19,12 @@ class Image(Base):
     __table_args__ = (
         Index("ix_images_processing_status", "processing_status"),
         Index("ix_images_category", "category"),
+        Index(
+            "ix_images_embedding_hnsw",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(

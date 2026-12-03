@@ -6,6 +6,7 @@ from app.services.embedding import (
     OllamaEmbeddingService,
 )
 from app.services.storage import UploadTooLargeError, store_uploaded_image
+from app.services.vector_search import RankedImage, VectorSearchService
 from app.services.vision import (
     OllamaVisionService,
     VisionAnalysis,
@@ -21,10 +22,12 @@ __all__ = [
     "LocalHashEmbeddingService",
     "OllamaEmbeddingService",
     "OllamaVisionService",
+    "RankedImage",
     "UploadTooLargeError",
     "VisionAnalysis",
     "VisionModelResult",
     "VisionOutputValidationError",
     "VisionServiceError",
+    "VectorSearchService",
     "store_uploaded_image",
 ]
