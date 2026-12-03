@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     ai_api_key: str | None = None
     vision_model: str = "gemma3:4b"
     ollama_base_url: str = "http://localhost:11434"
+    vision_timeout_seconds: float = Field(default=600.0, gt=0)
     ai_timeout_seconds: float = Field(default=120.0, gt=0)
     embedding_model: str = "nomic-embed-text"
     embedding_dimension: int = Field(default=768, gt=0)

@@ -60,7 +60,11 @@ class OllamaVisionService:
             else settings.confidence_threshold
         )
         self._client = client or httpx.Client(
-            timeout=timeout_seconds or settings.ai_timeout_seconds
+            timeout=(
+                timeout_seconds
+                if timeout_seconds is not None
+                else settings.vision_timeout_seconds
+            )
         )
         self._owns_client = client is None
 

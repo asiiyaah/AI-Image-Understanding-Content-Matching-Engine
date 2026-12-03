@@ -172,7 +172,7 @@ def test_vision_service_uses_configured_model(
         ollama_base_url="http://ollama.test",
         vision_model="gemma3:4b",
         confidence_threshold=0.7,
-        ai_timeout_seconds=120,
+        vision_timeout_seconds=600,
     )
     monkeypatch.setattr(vision, "get_settings", lambda: settings)
     seen: dict = {}
@@ -191,3 +191,36 @@ def test_vision_service_uses_configured_model(
         service.analyze_image(b"fake-image", "image/jpeg")
 
     assert seen["payload"]["model"] == "gemma3:4b"
+
+
+@pytest.mark.parametrize(
+    ("configured_timeout", "override_timeout", "expected_timeout"),
+    [(600, None, 600), (600, 240, 240)],
+)
+def test_vision_service_uses_configured_or_explicit_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+    configured_timeout: float,
+    override_timeout: float | None,
+    expected_timeout: float,
+) -> None:
+    settings = SimpleNamespace(
+        ollama_base_url="http://ollama.test",
+        vision_model="gemma3:4b",
+        confidence_threshold=0.7,
+        vision_timeout_seconds=configured_timeout,
+    )
+    monkeypatch.setattr(vision, "get_settings", lambda: settings)
+    seen: dict[str, float] = {}
+
+    class TimeoutRecordingClient:
+        def __init__(self, *, timeout: float) -> None:
+            seen["timeout"] = timeout
+
+        def close(self) -> None:
+            pass
+
+    monkeypatch.setattr(vision.httpx, "Client", TimeoutRecordingClient)
+    with OllamaVisionService(timeout_seconds=override_timeout):
+        pass
+
+    assert seen["timeout"] == expected_timeout
