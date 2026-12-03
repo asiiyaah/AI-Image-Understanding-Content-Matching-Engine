@@ -5,9 +5,10 @@
 The project has completed its foundation, core matching/review components,
 licensed seed corpus, Phase 17 asynchronous image processing, and Phase 18 real
 post embeddings plus seed-corpus processing tooling. The live seed run verified
-post embeddings and processed 8 of 40 images before it was stopped at the
-user's request. The remaining work is to finish the image batch, verify live
-matching/review behavior, and record measured evaluation results.
+post embeddings and processed 10 of 40 images. The one-image end-to-end check
+succeeded for a red fox; a second, pre-existing queued wolf task also completed
+before the worker was stopped. The remaining work is to finish the image batch,
+verify live matching/review behavior, and record measured evaluation results.
 
 The image batch was slow on CPU: observed vision requests took about 3.5–5.5
 minutes per image. Vision requests now use the configurable
@@ -70,12 +71,14 @@ capstone-ready workflow:
    the locally installed `nomic-embed-text` model. A failed embedding attempt
    using the previously configured model was recorded in `AIUsage`; it
    happened before any image tasks were queued.
-3. At the latest database check on 2026-12-03, 8 of 40 seed images were
-   `completed` with embeddings and 32 remained `queued`; no image records were
-   marked `failed`. The database recorded 8 successful vision calls and 8
-   successful image-embedding calls. In response to the request to stop
-   background work, verification found no Celery worker or seed-processing
-   process running.
+3. At the latest database check on 2026-12-03, 10 of 40 seed images were
+   `completed` with embeddings and 30 remained `queued`; no image records were
+   marked `failed` or left `processing`. The database recorded 10 successful
+   vision calls and 10 successful image-embedding calls. The live end-to-end
+   check passed for `red_fox-10.jpg`; one pre-existing queued wolf task also
+   completed because the Redis queue already contained pending work. The
+   worker was shut down and no Celery worker or seed-processing process is
+   running.
 4. The evaluation runner now exists and reports guarded top-1 accuracy,
    precision among accepted matches, raw vector rank-1 accuracy, rejected
    candidates, no-confident-match results, and per-example failure reasons.
@@ -95,10 +98,11 @@ capstone-ready workflow:
 ### 1. Complete and demonstrate the matching workflow
 
 - Restart PostgreSQL, Redis, Ollama, and a Celery worker when ready to resume.
-- First process one queued image through Celery and verify its metadata,
-  confidence, 768-dimensional embedding, AI usage records, and completed
-  status. Do not start the full batch until this succeeds.
-- Then run `python scripts/process_seed.py` to process the 32 images still
+- The one-image pipeline check succeeded for `red_fox-10.jpg`: valid metadata,
+  confidence 0.95, a 768-dimensional embedding, successful vision/embedding
+  usage records, and `completed` status. One pre-existing queued wolf task
+  also completed before worker shutdown.
+- Run `python scripts/process_seed.py` to process the 30 images still
   queued; verify all 40 image records have valid metadata and embeddings.
 - Run the flow from image upload through completed processing to post matching.
 - Verify the fox post ranks a suitable fox image and that a wolf candidate is
@@ -151,8 +155,8 @@ capstone-ready workflow:
   and attributable AI usage.
 - Live checks verified the installed Nomic model returns 768 dimensions and
   Gemma 3 4B returns schema-valid metadata. The latest persisted corpus state
-  is 10/10 posts embedded and 8/40 images completed; image processing was
-  stopped before evaluation.
+  is 10/10 posts embedded and 10/40 images completed; image processing is
+  stopped before the remaining batch.
 - Vision timeout configuration now defaults to 600 seconds, is overridable
   with `VISION_TIMEOUT_SECONDS`, and was verified to reach the HTTP client.
   Timeout/configuration and image-processing tests passed: **26 passed**.
