@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     ai_api_key: str | None = None
     ai_model: str = "gemini-2.0-flash"
     embedding_model: str = "text-embedding-004"
+    embedding_dimension: int = Field(default=768, gt=0)
 
     jwt_secret_key: str
     jwt_algorithm: str = "HS256"
