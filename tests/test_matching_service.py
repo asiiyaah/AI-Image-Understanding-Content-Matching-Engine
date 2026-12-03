@@ -114,6 +114,24 @@ def test_matching_service_is_idempotent_for_post_image_pair() -> None:
     assert db.commits == 2
 
 
+def test_matching_service_can_match_without_persisting_suggestions() -> None:
+    post = _post()
+    fox = _image("red fox")
+    db = FakeSession()
+    service = MatchingService(
+        vector_search=FixedVectorSearch([RankedImage(fox, 0.91)]),
+        mismatch_guard=MismatchGuard(0.75, 0.70),
+    )
+
+    result = service.match_post(db, post, persist_suggestions=False)
+
+    assert result.decision is GuardDecision.ACCEPTED
+    assert result.suggestions[0].image_id == fox.id
+    assert db.suggestions == {}
+    assert db.pending == []
+    assert db.commits == 0
+
+
 def test_matching_service_returns_no_match_without_embedding() -> None:
     post = _post()
     post.embedding = None

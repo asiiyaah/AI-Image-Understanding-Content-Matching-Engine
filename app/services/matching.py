@@ -33,6 +33,7 @@ class MatchingService:
         db: Session,
         post: Post,
         limit: int = 20,
+        persist_suggestions: bool = True,
     ) -> PostMatchResult:
         if post.embedding is None:
             return PostMatchResult(
@@ -52,11 +53,15 @@ class MatchingService:
         suggestions: list[Suggestion] = []
         for candidate in candidates:
             decision, reason = self._evaluate_candidate(post, candidate)
-            suggestion = db.scalar(
-                select(Suggestion).where(
-                    Suggestion.post_id == post.id,
-                    Suggestion.image_id == candidate.image.id,
+            suggestion = (
+                db.scalar(
+                    select(Suggestion).where(
+                        Suggestion.post_id == post.id,
+                        Suggestion.image_id == candidate.image.id,
+                    )
                 )
+                if persist_suggestions
+                else None
             )
             if suggestion is None:
                 suggestion = Suggestion(
@@ -70,7 +75,8 @@ class MatchingService:
                     ),
                     review_status="pending",
                 )
-                db.add(suggestion)
+                if persist_suggestions:
+                    db.add(suggestion)
             elif suggestion.review_status == "pending":
                 suggestion.similarity_score = candidate.similarity_score
                 suggestion.guard_decision = decision.value
@@ -80,9 +86,10 @@ class MatchingService:
                 )
             suggestions.append(suggestion)
 
-        db.commit()
-        for suggestion in suggestions:
-            db.refresh(suggestion)
+        if persist_suggestions:
+            db.commit()
+            for suggestion in suggestions:
+                db.refresh(suggestion)
 
         accepted = next(
             (
