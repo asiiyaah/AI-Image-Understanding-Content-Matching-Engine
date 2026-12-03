@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     )
 
     database_url: str
-    redis_url: str = "redis://localhost:6379/0"
+    redis_url: str = "redis://localhost:6380/0"
 
     ai_api_key: str | None = None
     ai_model: str = "gemini-2.0-flash"
