@@ -16,7 +16,9 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6380/0"
 
     ai_api_key: str | None = None
-    ai_model: str = "gemini-2.0-flash"
+    ai_model: str = "llava:7b"
+    ollama_base_url: str = "http://localhost:11434"
+    ai_timeout_seconds: float = Field(default=120.0, gt=0)
     embedding_model: str = "text-embedding-004"
     embedding_dimension: int = Field(default=768, gt=0)
 
