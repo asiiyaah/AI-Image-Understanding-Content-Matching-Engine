@@ -53,7 +53,7 @@ class OllamaVisionService:
     ) -> None:
         settings = get_settings()
         self.base_url = (base_url or settings.ollama_base_url).rstrip("/")
-        self.model = model or settings.ai_model
+        self.model = model or settings.vision_model
         self.confidence_threshold = (
             confidence_threshold
             if confidence_threshold is not None

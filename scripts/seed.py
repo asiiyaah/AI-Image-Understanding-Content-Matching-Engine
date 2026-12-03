@@ -212,6 +212,10 @@ def _write_manifest(path: Path, entries: list[dict[str, Any]]) -> None:
     temporary_path.replace(path)
 
 
+def seeded_post_id(key: str) -> UUID:
+    return uuid5(NAMESPACE_URL, f"flyrank-seed-post:{key}")
+
+
 def _download_image(
     client: httpx.Client,
     entry: dict[str, Any],
@@ -314,7 +318,7 @@ def seed_database(
                 f"Evaluation post {item['key']} references missing image "
                 f"{item['correct_image']}"
             )
-        post_id = uuid5(NAMESPACE_URL, f"flyrank-seed-post:{item['key']}")
+        post_id = seeded_post_id(item["key"])
         post = db.scalar(select(Post).where(Post.id == post_id))
         if post is None:
             db.add(

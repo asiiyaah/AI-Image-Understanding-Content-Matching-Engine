@@ -1,9 +1,11 @@
 import base64
 import json
+from types import SimpleNamespace
 
 import httpx
 import pytest
 
+from app.services import vision
 from app.services.vision import (
     OllamaVisionService,
     VisionOutputValidationError,
@@ -33,7 +35,7 @@ def test_ollama_vision_request_contains_image_and_json_prompt() -> None:
         return httpx.Response(
             200,
             json={
-                "model": "llava:7b",
+                "model": "gemma3:4b",
                 "response": json.dumps(VALID_METADATA),
                 "prompt_eval_count": 20,
                 "eval_count": 8,
@@ -43,13 +45,13 @@ def test_ollama_vision_request_contains_image_and_json_prompt() -> None:
     client = _client(handler)
     with OllamaVisionService(
         base_url="http://ollama.test/",
-        model="llava:7b",
+        model="gemma3:4b",
         client=client,
     ) as service:
         result = service.analyze_image(b"fake-image", "image/jpeg")
 
     assert seen["url"] == "http://ollama.test/api/generate"
-    assert seen["payload"]["model"] == "llava:7b"
+    assert seen["payload"]["model"] == "gemma3:4b"
     assert seen["payload"]["format"] == "json"
     assert seen["payload"]["stream"] is False
     assert seen["payload"]["images"] == [base64.b64encode(b"fake-image").decode("ascii")]
@@ -70,7 +72,7 @@ def test_vision_service_rejects_empty_or_unsupported_images(
 ) -> None:
     with OllamaVisionService(
         base_url="http://ollama.test",
-        model="llava:7b",
+        model="gemma3:4b",
         client=_client(lambda request: httpx.Response(200, json={})),
     ) as service:
         with pytest.raises(ValueError):
@@ -81,7 +83,7 @@ def test_vision_service_reports_http_failures() -> None:
     client = _client(lambda request: httpx.Response(503))
     with OllamaVisionService(
         base_url="http://ollama.test",
-        model="llava:7b",
+        model="gemma3:4b",
         client=client,
     ) as service:
         with pytest.raises(VisionServiceError, match="HTTP 503"):
@@ -89,10 +91,10 @@ def test_vision_service_reports_http_failures() -> None:
 
 
 def test_vision_service_rejects_malformed_response_envelope() -> None:
-    client = _client(lambda request: httpx.Response(200, json={"model": "llava:7b"}))
+    client = _client(lambda request: httpx.Response(200, json={"model": "gemma3:4b"}))
     with OllamaVisionService(
         base_url="http://ollama.test",
-        model="llava:7b",
+        model="gemma3:4b",
         client=client,
     ) as service:
         with pytest.raises(VisionServiceError, match="generated content"):
@@ -114,12 +116,12 @@ def test_vision_service_rejects_invalid_structured_metadata(
     client = _client(
         lambda request: httpx.Response(
             200,
-            json={"model": "llava:7b", "response": generated_content},
+            json={"model": "gemma3:4b", "response": generated_content},
         )
     )
     with OllamaVisionService(
         base_url="http://ollama.test",
-        model="llava:7b",
+        model="gemma3:4b",
         client=client,
     ) as service:
         with pytest.raises(VisionOutputValidationError, match="schema validation"):
@@ -132,14 +134,14 @@ def test_vision_service_flags_low_confidence_result() -> None:
         lambda request: httpx.Response(
             200,
             json={
-                "model": "llava:7b",
+                "model": "gemma3:4b",
                 "response": json.dumps(low_confidence_metadata),
             },
         )
     )
     with OllamaVisionService(
         base_url="http://ollama.test",
-        model="llava:7b",
+        model="gemma3:4b",
         confidence_threshold=0.7,
         client=client,
     ) as service:
@@ -156,8 +158,36 @@ def test_vision_service_reports_connection_failure() -> None:
     client = _client(handler)
     with OllamaVisionService(
         base_url="http://ollama.test",
-        model="llava:7b",
+        model="gemma3:4b",
         client=client,
     ) as service:
         with pytest.raises(VisionServiceError, match="could not be reached"):
             service.analyze_image(b"image", "image/jpeg")
+
+
+def test_vision_service_uses_configured_model(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    settings = SimpleNamespace(
+        ollama_base_url="http://ollama.test",
+        vision_model="gemma3:4b",
+        confidence_threshold=0.7,
+        ai_timeout_seconds=120,
+    )
+    monkeypatch.setattr(vision, "get_settings", lambda: settings)
+    seen: dict = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["payload"] = json.loads(request.content)
+        return httpx.Response(
+            200,
+            json={
+                "model": "gemma3:4b",
+                "response": json.dumps(VALID_METADATA),
+            },
+        )
+
+    with OllamaVisionService(client=_client(handler)) as service:
+        service.analyze_image(b"fake-image", "image/jpeg")
+
+    assert seen["payload"]["model"] == "gemma3:4b"

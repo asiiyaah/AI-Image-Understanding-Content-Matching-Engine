@@ -8,12 +8,26 @@ def test_settings_load_environment_overrides(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://test/db")
     monkeypatch.setenv("JWT_SECRET_KEY", "test-secret")
     monkeypatch.setenv("SIMILARITY_THRESHOLD", "0.82")
+    monkeypatch.setenv("VISION_MODEL", "gemma3:4b")
 
     settings = Settings()
 
     assert settings.database_url == "postgresql+psycopg://test/db"
     assert settings.jwt_secret_key == "test-secret"
     assert settings.similarity_threshold == 0.82
+    assert settings.vision_model == "gemma3:4b"
+
+
+def test_settings_default_vision_model_is_gemma3(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://test/db")
+    monkeypatch.setenv("JWT_SECRET_KEY", "test-secret")
+    monkeypatch.delenv("VISION_MODEL", raising=False)
+
+    settings = Settings(_env_file=None)
+
+    assert settings.vision_model == "gemma3:4b"
 
 
 def test_settings_require_database_and_jwt_configuration(monkeypatch: pytest.MonkeyPatch) -> None:

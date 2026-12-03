@@ -106,7 +106,7 @@ The labeled evaluation posts and their expected image filenames are in
 `seed_data/evaluation.json`. To seed the corpus:
 
 ```powershell
-ollama pull llava:7b
+ollama pull gemma3:4b
 ollama pull nomic-embed-text
 docker compose up -d
 alembic upgrade head
@@ -120,8 +120,13 @@ The first successful download pins source URLs in the manifest; use
 ## Development Status
 
 Core APIs, vector search, mismatch guard, review routes, and the seed mechanism
-are implemented incrementally. Background AI processing and evaluation are
-still in progress; seeded images currently enter the database with `queued`
+are implemented. Post creation now uses Ollama embeddings; image uploads
+enqueue a Celery task for vision analysis, image embedding, metadata persistence,
+and AI usage tracking. Run `python scripts/process_seed.py` with local Ollama
+and a Celery worker running to embed the evaluation posts and process existing
+seed images. This path is covered by automated tests, but has not yet been run
+against live models. End-to-end matching verification and evaluation results
+remain in progress; seeded images initially enter the database with `queued`
 status.
 
 ## Local Setup

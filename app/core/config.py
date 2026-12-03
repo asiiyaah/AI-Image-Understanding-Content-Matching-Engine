@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6380/0"
 
     ai_api_key: str | None = None
-    ai_model: str = "llava:7b"
+    vision_model: str = "gemma3:4b"
     ollama_base_url: str = "http://localhost:11434"
     ai_timeout_seconds: float = Field(default=120.0, gt=0)
     embedding_model: str = "nomic-embed-text"
