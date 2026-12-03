@@ -8,5 +8,6 @@ celery
 redis
 pgvector
 python-multipart
+email-validator
 pytest
 httpx
