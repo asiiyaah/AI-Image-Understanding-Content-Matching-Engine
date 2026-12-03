@@ -1,0 +1,62 @@
+[
+  {
+    "key": "fox_habitat",
+    "title": "Red foxes adapt to woodland habitats",
+    "content": "Red foxes adapt their behavior to find food and shelter in woodland habitats.",
+    "correct_image": "red_fox-01.jpg"
+  },
+  {
+    "key": "fox_hunting",
+    "title": "How red foxes hunt at dusk",
+    "content": "Red foxes use keen hearing and patient stalking when hunting small prey at dusk.",
+    "correct_image": "red_fox-02.jpg"
+  },
+  {
+    "key": "fox_communication",
+    "title": "Fox vocalizations and social behavior",
+    "content": "Red foxes use calls, scent, and body language to communicate.",
+    "correct_image": "red_fox-03.jpg"
+  },
+  {
+    "key": "wolf_packs",
+    "title": "Gray wolves coordinate within a pack",
+    "content": "Gray wolves cooperate while traveling and hunting as a pack.",
+    "correct_image": "wolf-01.jpg"
+  },
+  {
+    "key": "wolf_habitat",
+    "title": "Wolf habitat and hunting behavior",
+    "content": "Gray wolves hunt and raise young across a range of wild habitats.",
+    "correct_image": "wolf-02.jpg"
+  },
+  {
+    "key": "wolf_pups",
+    "title": "How wolves raise their pups",
+    "content": "Wolf pack members help protect and feed growing pups.",
+    "correct_image": "wolf-03.jpg"
+  },
+  {
+    "key": "dog_gestures",
+    "title": "Domestic dogs interpret human gestures",
+    "content": "Domestic dogs can learn to respond to familiar human gestures and cues.",
+    "correct_image": "dog-01.jpg"
+  },
+  {
+    "key": "dog_play",
+    "title": "Canine play and social signals",
+    "content": "Dogs use play behavior and body language during social interaction.",
+    "correct_image": "dog-02.jpg"
+  },
+  {
+    "key": "bear_foraging",
+    "title": "Bear foraging before winter",
+    "content": "Bears forage for seasonal food resources before winter.",
+    "correct_image": "bear-01.jpg"
+  },
+  {
+    "key": "bear_forest",
+    "title": "How brown bears use forest habitats",
+    "content": "Brown bears move through forest habitats in search of food and shelter.",
+    "correct_image": "bear-02.jpg"
+  }
+]

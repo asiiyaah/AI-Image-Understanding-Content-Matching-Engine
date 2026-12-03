@@ -1,12 +1,10 @@
-# AI-Powered Visual Content Matching for Environmental Awareness
+# AI Image Understanding & Content Matching Engine
 
 ## 1. Problem
 
-Environmental organizations, schools, and community groups regularly create awareness posts about topics such as waste segregation, recycling, plastic pollution, electronic waste, and composting.
+Content teams create written posts and maintain image libraries, but selecting a factually appropriate image is often manual. A semantically similar image can still depict the wrong subject.
 
-Selecting an appropriate image for each post is often manual. A visually similar image can still communicate the wrong concept. For example, a post about electronic waste could accidentally be paired with an image showing plastic bottles.
-
-The system helps prevent these misleading recommendations by understanding image content rather than relying only on filenames or keywords.
+This system understands image content, matches images to written blog posts, and rejects mismatched recommendations with an explanation.
 
 ## 2. Goal
 
@@ -14,21 +12,21 @@ Build a backend service that:
 
 1. Understands uploaded images.
 2. Generates structured metadata describing each image.
-3. Creates semantic representations of images and written awareness posts.
+3. Creates semantic representations of images and written posts.
 4. Ranks images according to semantic relevance.
 5. Rejects unsuitable recommendations using a mismatch guard.
 6. Provides an explanation when a recommendation is rejected.
 7. Allows a human reviewer to approve or reject suggestions.
 
-## 3. Example
+## 3. Required Mismatch Example
 
 Post:
 
-> "How should electronic waste be handled responsibly?"
+> "The behavior of red foxes"
 
 Candidate image:
 
-> A pile of discarded plastic bottles.
+> A gray wolf in the forest.
 
 Expected result:
 
@@ -36,7 +34,7 @@ Expected result:
 
 Reason:
 
-> Waste category mismatch: the post concerns electronic waste, while the image represents plastic waste.
+> Animal category mismatch: expected fox, detected wolf.
 
 If no candidate satisfies the configured similarity and confidence thresholds:
 
@@ -120,7 +118,7 @@ Retrieve image metadata and processing status.
 
 `POST /api/v1/posts`
 
-Create an awareness post.
+Create a written post.
 
 `GET /api/v1/posts/{id}/images`
 
@@ -201,7 +199,7 @@ Jobs will support:
 
 ## 9. Human Review
 
-The system will expose API endpoints for reviewers to:
+The system exposes API endpoints for reviewers to:
 
 - inspect suggested image/post pairs
 - see similarity and guard results
@@ -212,7 +210,7 @@ A full frontend is outside the initial scope.
 
 ## 10. Evaluation
 
-A small labeled evaluation set will contain awareness posts and their expected correct images.
+A labeled evaluation set contains written posts and their expected correct images.
 
 The system will report top-1 precision:
 
@@ -228,11 +226,9 @@ The evaluation will be used to tune the similarity and mismatch thresholds rathe
 
 This project will not:
 
-- provide authoritative waste-disposal instructions
-- replace environmental professionals
-- build a complete waste-management platform
+- build a different content-management product
 - build a public social network
 - require a full frontend
 - generate new images as part of the core system
 
-The system focuses specifically on **accurate image-to-content matching and safe rejection of unsuitable recommendations**.
+The system focuses specifically on **understanding an image library, matching suitable images to written content, and safely rejecting mismatches**.

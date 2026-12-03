@@ -94,11 +94,35 @@ scripts/          # setup and seed helpers
 docs/             # design notes and evidence
 ```
 
+## Reproducible Demo Corpus
+
+The seed command downloads 40 JPEG, PNG, or WebP images from Wikimedia Commons:
+10 each for red foxes, gray wolves, domestic dogs, and bears. It accepts only
+CC0, public-domain, CC BY, or CC BY-SA files and records the source, license,
+and creator in `seed_data/manifest.json`. Downloaded images are kept locally in
+`seed_data/images/` and are not committed.
+
+The labeled evaluation posts and their expected image filenames are in
+`seed_data/evaluation.json`. To seed the corpus:
+
+```powershell
+ollama pull llava:7b
+ollama pull nomic-embed-text
+docker compose up -d
+alembic upgrade head
+python scripts/seed.py
+```
+
+For a download without database inserts, use `python scripts/seed.py --download-only`.
+The first successful download pins source URLs in the manifest; use
+`python scripts/seed.py --refresh` to choose a new Commons result set.
+
 ## Development Status
 
-**Phase:** Initial setup
-
-The repository currently contains the project skeleton and health endpoint. AI processing, matching, the mismatch guard, and review workflow will be implemented incrementally.
+Core APIs, vector search, mismatch guard, review routes, and the seed mechanism
+are implemented incrementally. Background AI processing and evaluation are
+still in progress; seeded images currently enter the database with `queued`
+status.
 
 ## Local Setup
 
@@ -138,7 +162,7 @@ The core system is intentionally small: one vision model, one embedding model, a
 | Database | PostgreSQL persistence for image metadata, posts, embeddings, and suggestions |
 | Background jobs | Celery + Redis for asynchronous AI processing |
 | LLM integration | Vision model produces validated structured image metadata |
-| Authentication | Planned for protected management/review endpoints |
+| Authentication | JWT-protected management and review endpoints |
 
 ## 10x Goal
 
