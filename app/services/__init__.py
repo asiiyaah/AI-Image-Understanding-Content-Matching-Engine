@@ -1,4 +1,10 @@
-from app.services.embedding import EmbeddingService, LocalHashEmbeddingService
+from app.services.embedding import (
+    EmbeddingResult,
+    EmbeddingService,
+    EmbeddingServiceError,
+    LocalHashEmbeddingService,
+    OllamaEmbeddingService,
+)
 from app.services.storage import UploadTooLargeError, store_uploaded_image
 from app.services.vision import (
     OllamaVisionService,
@@ -10,7 +16,10 @@ from app.services.vision import (
 
 __all__ = [
     "EmbeddingService",
+    "EmbeddingResult",
+    "EmbeddingServiceError",
     "LocalHashEmbeddingService",
+    "OllamaEmbeddingService",
     "OllamaVisionService",
     "UploadTooLargeError",
     "VisionAnalysis",

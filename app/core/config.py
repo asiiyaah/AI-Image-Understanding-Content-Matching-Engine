@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     ai_model: str = "llava:7b"
     ollama_base_url: str = "http://localhost:11434"
     ai_timeout_seconds: float = Field(default=120.0, gt=0)
-    embedding_model: str = "text-embedding-004"
+    embedding_model: str = "nomic-embed-text"
     embedding_dimension: int = Field(default=768, gt=0)
 
     jwt_secret_key: str
