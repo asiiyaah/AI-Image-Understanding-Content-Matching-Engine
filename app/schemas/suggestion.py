@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class SuggestionResponse(BaseModel):
@@ -12,6 +12,7 @@ class SuggestionResponse(BaseModel):
     image_id: UUID
     similarity_score: float
     guard_decision: str
+    reason: str | None = Field(default=None, validation_alias="guard_reason")
     rejection_reason: str | None = None
     review_status: str
     reviewed_by: UUID | None = None

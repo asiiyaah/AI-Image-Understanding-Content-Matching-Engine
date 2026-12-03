@@ -7,7 +7,8 @@ from sqlalchemy.orm import Session
 from app.api.deps import require_roles
 from app.db.session import get_db
 from app.models.post import Post
-from app.schemas.post import PostCreate, PostResponse
+from app.schemas.post import PostCreate, PostImageMatchesResponse, PostResponse
+from app.services.matching import MatchingService
 from app.services.embedding import LocalHashEmbeddingService
 
 
@@ -46,3 +47,31 @@ def get_post(
             detail="Post not found",
         )
     return post
+
+
+@router.get("/{post_id}/images", response_model=PostImageMatchesResponse)
+def get_post_images(
+    post_id: UUID,
+    limit: int = 20,
+    db: Session = Depends(get_db),
+    _: object = Depends(require_roles("admin", "reviewer", "user")),
+) -> PostImageMatchesResponse:
+    if limit < 1 or limit > 100:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Limit must be between 1 and 100",
+        )
+
+    post = db.scalar(select(Post).where(Post.id == post_id))
+    if post is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Post not found",
+        )
+
+    result = MatchingService().match_post(db, post, limit=limit)
+    return PostImageMatchesResponse(
+        decision=result.decision.value,
+        reason=result.reason,
+        results=result.suggestions,
+    )

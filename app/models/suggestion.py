@@ -35,6 +35,7 @@ class Suggestion(Base):
     )
     similarity_score: Mapped[float] = mapped_column(Float, nullable=False)
     guard_decision: Mapped[str] = mapped_column(String(32), nullable=False)
+    guard_reason: Mapped[str | None] = mapped_column(Text)
     rejection_reason: Mapped[str | None] = mapped_column(Text)
     review_status: Mapped[str] = mapped_column(
         String(32),
