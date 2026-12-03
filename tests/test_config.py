@@ -1,0 +1,45 @@
+from pydantic import ValidationError
+import pytest
+
+from app.core.config import Settings
+
+
+def test_settings_load_environment_overrides(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://test/db")
+    monkeypatch.setenv("JWT_SECRET_KEY", "test-secret")
+    monkeypatch.setenv("SIMILARITY_THRESHOLD", "0.82")
+
+    settings = Settings()
+
+    assert settings.database_url == "postgresql+psycopg://test/db"
+    assert settings.jwt_secret_key == "test-secret"
+    assert settings.similarity_threshold == 0.82
+
+
+def test_settings_require_database_and_jwt_configuration(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
+
+    with pytest.raises(ValidationError):
+        Settings()
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("similarity_threshold", "-0.1"),
+        ("confidence_threshold", "1.1"),
+        ("access_token_expire_minutes", "0"),
+    ],
+)
+def test_settings_reject_out_of_range_values(
+    monkeypatch: pytest.MonkeyPatch,
+    field: str,
+    value: str,
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://test/db")
+    monkeypatch.setenv("JWT_SECRET_KEY", "test-secret")
+    monkeypatch.setenv(field.upper(), value)
+
+    with pytest.raises(ValidationError):
+        Settings()
