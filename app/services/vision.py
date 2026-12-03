@@ -3,8 +3,10 @@ from dataclasses import dataclass
 from typing import Any
 
 import httpx
+from pydantic import ValidationError
 
 from app.core.config import get_settings
+from app.schemas.image import ImageMetadataOutput
 
 
 _SUPPORTED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
@@ -21,11 +23,23 @@ class VisionServiceError(RuntimeError):
     pass
 
 
+class VisionOutputValidationError(VisionServiceError):
+    pass
+
+
 @dataclass(frozen=True)
 class VisionModelResult:
     response_text: str
     model: str
     usage: dict[str, int]
+
+
+@dataclass(frozen=True)
+class VisionAnalysis:
+    metadata: ImageMetadataOutput
+    model: str
+    usage: dict[str, int]
+    low_confidence: bool
 
 
 class OllamaVisionService:
@@ -34,17 +48,39 @@ class OllamaVisionService:
         base_url: str | None = None,
         model: str | None = None,
         timeout_seconds: float | None = None,
+        confidence_threshold: float | None = None,
         client: httpx.Client | None = None,
     ) -> None:
         settings = get_settings()
         self.base_url = (base_url or settings.ollama_base_url).rstrip("/")
         self.model = model or settings.ai_model
+        self.confidence_threshold = (
+            confidence_threshold
+            if confidence_threshold is not None
+            else settings.confidence_threshold
+        )
         self._client = client or httpx.Client(
             timeout=timeout_seconds or settings.ai_timeout_seconds
         )
         self._owns_client = client is None
 
-    def analyze_image(self, image_bytes: bytes, mime_type: str) -> VisionModelResult:
+    def analyze_image(self, image_bytes: bytes, mime_type: str) -> VisionAnalysis:
+        result = self._request_image_analysis(image_bytes, mime_type)
+        try:
+            metadata = ImageMetadataOutput.model_validate_json(result.response_text)
+        except ValidationError as exc:
+            raise VisionOutputValidationError(
+                "Vision model generated metadata that failed schema validation"
+            ) from exc
+
+        return VisionAnalysis(
+            metadata=metadata,
+            model=result.model,
+            usage=result.usage,
+            low_confidence=metadata.confidence < self.confidence_threshold,
+        )
+
+    def _request_image_analysis(self, image_bytes: bytes, mime_type: str) -> VisionModelResult:
         if not image_bytes:
             raise ValueError("Image content must not be empty")
         if mime_type not in _SUPPORTED_IMAGE_TYPES:
