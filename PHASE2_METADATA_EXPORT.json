@@ -1,0 +1,708 @@
+[
+  {
+    "id": "7c4386b1-a3de-5daa-90f2-4c5e73758dc6",
+    "filename": "bear-01.jpg",
+    "processing_status": "completed",
+    "subject": "brown bear",
+    "category": "animal",
+    "activity": "eating",
+    "environment": "forest",
+    "interactions": [],
+    "attributes": [
+      "brown fur",
+      "red berries",
+      "one bear"
+    ],
+    "caption": "A brown bear is eating berries from a bush in a forest.",
+    "confidence": 0.95
+  },
+  {
+    "id": "6a36fa74-56c5-5f7a-adbe-207675b27196",
+    "filename": "bear-02.jpg",
+    "processing_status": "completed",
+    "subject": "brown bear",
+    "category": "animal",
+    "activity": "walking",
+    "environment": "forest",
+    "interactions": [],
+    "attributes": [
+      "brown fur",
+      "thick fur",
+      "walking"
+    ],
+    "caption": "A brown bear is walking through a forest.",
+    "confidence": 0.95
+  },
+  {
+    "id": "1d04815e-4567-576a-90dc-9c077dfe76f2",
+    "filename": "bear-03.png",
+    "processing_status": "completed",
+    "subject": "brown bear",
+    "category": "animal",
+    "activity": "wading in river",
+    "environment": "river",
+    "interactions": [
+      "salmon"
+    ],
+    "attributes": [
+      "brown fur",
+      "holding fish with paw",
+      "water splashing"
+    ],
+    "caption": "A brown bear is wading in a river and holding a salmon with its paw.",
+    "confidence": 0.95
+  },
+  {
+    "id": "2300203a-6c8f-523d-ba7c-422cc4d4df0b",
+    "filename": "bear-04.jpg",
+    "processing_status": "completed",
+    "subject": "brown bear",
+    "category": "animal",
+    "activity": "foraging",
+    "environment": "mossy forest",
+    "interactions": [],
+    "attributes": [
+      "brown fur",
+      "large size",
+      "close-up shot"
+    ],
+    "caption": "A brown bear is foraging among the bushes in a mossy forest.",
+    "confidence": 0.95
+  },
+  {
+    "id": "a2359073-3ceb-52d7-b39b-c9fe8651fbb8",
+    "filename": "bear-05.jpg",
+    "processing_status": "completed",
+    "subject": "brown bear and three cubs",
+    "category": "animal",
+    "activity": "standing",
+    "environment": "grassy meadow",
+    "interactions": [],
+    "attributes": [
+      "brown fur",
+      "three cubs"
+    ],
+    "caption": "A brown bear and three cubs are standing in a grassy meadow.",
+    "confidence": 0.95
+  },
+  {
+    "id": "69008cda-6251-5b47-848a-56b14567858e",
+    "filename": "bear-06.jpg",
+    "processing_status": "completed",
+    "subject": "brown bear",
+    "category": "animal",
+    "activity": "foraging",
+    "environment": "grassy meadow",
+    "interactions": [],
+    "attributes": [
+      "brown fur",
+      "short fur",
+      "dark nose",
+      "green grass"
+    ],
+    "caption": "A brown bear is foraging in a grassy meadow.",
+    "confidence": 0.95
+  },
+  {
+    "id": "c569588f-92b0-5b8e-80f6-ad6ca4205f46",
+    "filename": "bear-07.jpg",
+    "processing_status": "completed",
+    "subject": "brown bear",
+    "category": "animal",
+    "activity": "standing upright on hind legs",
+    "environment": "mossy forest",
+    "interactions": [],
+    "attributes": [
+      "brown fur",
+      "standing on hind legs",
+      "several fallen leaves"
+    ],
+    "caption": "A brown bear is standing upright on its hind legs in a mossy forest.",
+    "confidence": 0.95
+  },
+  {
+    "id": "0bc42711-5f7f-57f2-855e-3ba613d039e5",
+    "filename": "bear-08.jpg",
+    "processing_status": "completed",
+    "subject": "brown bear",
+    "category": "animal",
+    "activity": "wading in river",
+    "environment": "riverbank",
+    "interactions": [],
+    "attributes": [
+      "brown fur",
+      "wet fur",
+      "one bear"
+    ],
+    "caption": "A brown bear is wading in a river.",
+    "confidence": 0.95
+  },
+  {
+    "id": "135dbd65-6d52-5cbc-8ffc-29c0b3143f6e",
+    "filename": "bear-09.jpg",
+    "processing_status": "completed",
+    "subject": "brown bear",
+    "category": "animal",
+    "activity": "sleeping",
+    "environment": "mossy forest",
+    "interactions": [],
+    "attributes": [
+      "brown fur",
+      "black fur on paws",
+      "resting on mossy rock",
+      "pine branches nearby"
+    ],
+    "caption": "A brown bear is sleeping on a mossy rock in a forest setting.",
+    "confidence": 0.95
+  },
+  {
+    "id": "bcfb37b5-9792-5964-9287-c4c0724bfa18",
+    "filename": "bear-10.jpg",
+    "processing_status": "completed",
+    "subject": "brown bear",
+    "category": "animal",
+    "activity": "standing",
+    "environment": "null",
+    "interactions": [],
+    "attributes": [
+      "brown fur",
+      "visible eyes",
+      "frontal view"
+    ],
+    "caption": "A brown bear is standing with a frontal view.",
+    "confidence": 0.95
+  },
+  {
+    "id": "9aaba227-4704-5c07-b067-70084c7c10bb",
+    "filename": "dog-01.jpg",
+    "processing_status": "completed",
+    "subject": "domestic dog",
+    "category": "animal",
+    "activity": "sitting",
+    "environment": "grassy meadow",
+    "interactions": [],
+    "attributes": [
+      "black fur",
+      "collar",
+      "human pointing"
+    ],
+    "caption": "A black domestic dog is sitting in a grassy meadow with a human pointing.",
+    "confidence": 0.95
+  },
+  {
+    "id": "9290886e-b47f-5599-ba29-51327e01d4f7",
+    "filename": "dog-02.jpg",
+    "processing_status": "completed",
+    "subject": "two domestic dogs",
+    "category": "animal",
+    "activity": "running",
+    "environment": "grassy meadow",
+    "interactions": [
+      "dog chasing dog"
+    ],
+    "attributes": [
+      "black and white dog",
+      "white dog",
+      "two dogs"
+    ],
+    "caption": "Two domestic dogs are running in a grassy meadow.",
+    "confidence": 0.95
+  },
+  {
+    "id": "6f09008f-928c-5699-90b0-7d013cefc427",
+    "filename": "dog-03.jpg",
+    "processing_status": "completed",
+    "subject": "retriever-type dog",
+    "category": "animal",
+    "activity": "running with ball",
+    "environment": "grassy meadow",
+    "interactions": [
+      "man throwing ball"
+    ],
+    "attributes": [
+      "light golden fur",
+      "green ball",
+      "man wearing jeans and shirt"
+    ],
+    "caption": "A man and a retriever-type dog are playing with a ball in a grassy meadow.",
+    "confidence": 0.95
+  },
+  {
+    "id": "47685280-5e6e-5264-a3b4-9c555704a332",
+    "filename": "dog-04.jpg",
+    "processing_status": "completed",
+    "subject": "domestic dog",
+    "category": "animal",
+    "activity": "sitting",
+    "environment": "grassy meadow",
+    "interactions": [],
+    "attributes": [
+      "tan fur",
+      "black collar",
+      "man's legs"
+    ],
+    "caption": "A tan domestic dog sits attentively in a grassy meadow, looking up at a man.",
+    "confidence": 0.95
+  },
+  {
+    "id": "ec95347a-b5a6-500f-9173-2109d18f6bb6",
+    "filename": "dog-05.jpg",
+    "processing_status": "completed",
+    "subject": "domestic dog",
+    "category": "animal",
+    "activity": "interacting",
+    "environment": "indoor living room",
+    "interactions": [
+      "woman and dog"
+    ],
+    "attributes": [
+      "golden retriever-type dog",
+      "red hair woman",
+      "white shirt",
+      "beige couch"
+    ],
+    "caption": "A woman and a golden retriever-type dog are interacting in an indoor living room.",
+    "confidence": 0.95
+  },
+  {
+    "id": "bcf36074-266a-5dd1-a6cc-4256e165c4f8",
+    "filename": "dog-06.jpg",
+    "processing_status": "completed",
+    "subject": "two domestic dog pups",
+    "category": "animal",
+    "activity": "playing",
+    "environment": "grassy meadow",
+    "interactions": [
+      "pups interacting with each other"
+    ],
+    "attributes": [
+      "white fur",
+      "two pups"
+    ],
+    "caption": "Two white pups are playing in a grassy meadow.",
+    "confidence": 0.95
+  },
+  {
+    "id": "aaec0aad-8fe8-5b2f-8c6b-185b79bb39ef",
+    "filename": "dog-07.jpg",
+    "processing_status": "completed",
+    "subject": "domestic dog",
+    "category": "animal",
+    "activity": "running",
+    "environment": "grassy meadow",
+    "interactions": [],
+    "attributes": [
+      "black fur",
+      "brown markings",
+      "collar",
+      "ball"
+    ],
+    "caption": "A domestic dog is running across a grassy meadow with a ball.",
+    "confidence": 0.95
+  },
+  {
+    "id": "b228d103-6ba6-54cf-9bf5-08aac27caeb4",
+    "filename": "dog-08.jpg",
+    "processing_status": "completed",
+    "subject": "two domestic dogs",
+    "category": "animal",
+    "activity": "standing upright",
+    "environment": "leafy ground",
+    "interactions": [
+      "two domestic dogs facing each other"
+    ],
+    "attributes": [
+      "brown and tan fur",
+      "open mouths",
+      "two dogs"
+    ],
+    "caption": "Two domestic dogs stand facing each other on a leafy ground.",
+    "confidence": 0.95
+  },
+  {
+    "id": "fc7cab45-6e2b-567b-a855-19859f2c3d29",
+    "filename": "dog-09.jpg",
+    "processing_status": "completed",
+    "subject": "retriever-type dog",
+    "category": "animal",
+    "activity": "sleeping",
+    "environment": "indoor living room",
+    "interactions": [],
+    "attributes": [
+      "golden fur color",
+      "circular bed",
+      "gray bed fabric"
+    ],
+    "caption": "A retriever-type dog is sleeping in a circular bed in an indoor living room.",
+    "confidence": 0.95
+  },
+  {
+    "id": "cb9937a5-c910-5115-b747-62a64184b696",
+    "filename": "dog-10.jpg",
+    "processing_status": "completed",
+    "subject": "domestic dog",
+    "category": "animal",
+    "activity": "looking at viewer",
+    "environment": "grass",
+    "interactions": [],
+    "attributes": [
+      "golden fur",
+      "white muzzle",
+      "graying fur",
+      "long fur"
+    ],
+    "caption": "A golden retriever is looking at the viewer.",
+    "confidence": 0.95
+  },
+  {
+    "id": "d00a1dfa-4174-5f2c-bcaa-58c22b4768cf",
+    "filename": "red_fox-01.jpg",
+    "processing_status": "completed",
+    "subject": "red fox",
+    "category": "animal",
+    "activity": "standing",
+    "environment": "grassy meadow",
+    "interactions": [],
+    "attributes": [
+      "red fur",
+      "alert expression"
+    ],
+    "caption": "A red fox is standing in a grassy meadow.",
+    "confidence": 0.95
+  },
+  {
+    "id": "f8b55a67-2910-5693-8695-c784bcb3c728",
+    "filename": "red_fox-02.jpg",
+    "processing_status": "completed",
+    "subject": "red fox and rat",
+    "category": "animal",
+    "activity": "walking",
+    "environment": "grassy meadow",
+    "interactions": [
+      "red fox approaching rat"
+    ],
+    "attributes": [
+      "red fur",
+      "rat",
+      "two animals"
+    ],
+    "caption": "A red fox walks towards a rat in a grassy meadow.",
+    "confidence": 0.95
+  },
+  {
+    "id": "bd15f9f2-4cc0-5e04-9599-827496e7694f",
+    "filename": "red_fox-03.jpg",
+    "processing_status": "completed",
+    "subject": "two red foxes",
+    "category": "animal",
+    "activity": "howling",
+    "environment": "grassy meadow",
+    "interactions": [],
+    "attributes": [
+      "red fur",
+      "white markings on chest",
+      "open mouths",
+      "showing teeth"
+    ],
+    "caption": "Two red foxes are howling at each other in a grassy meadow.",
+    "confidence": 0.95
+  },
+  {
+    "id": "43ef4a0d-195b-5b3c-8f37-5072bf49d8aa",
+    "filename": "red_fox-04.jpg",
+    "processing_status": "completed",
+    "subject": "red fox",
+    "category": "animal",
+    "activity": "walking",
+    "environment": "snowy field",
+    "interactions": [],
+    "attributes": [
+      "red fur",
+      "long bushy tail",
+      "snowy ground"
+    ],
+    "caption": "A red fox is walking across a snowy field.",
+    "confidence": 0.95
+  },
+  {
+    "id": "cd614a25-9c92-54fc-9a32-79c1a6d8a9b3",
+    "filename": "red_fox-05.jpg",
+    "processing_status": "completed",
+    "subject": "red fox",
+    "category": "animal",
+    "activity": "sleeping",
+    "environment": "grassy meadow",
+    "interactions": [],
+    "attributes": [
+      "red fur",
+      "closed eyes",
+      "curled tail",
+      "burrow"
+    ],
+    "caption": "A red fox is sleeping in a burrow in a grassy meadow.",
+    "confidence": 0.95
+  },
+  {
+    "id": "7eca21db-f7f5-59fa-b684-50a714cb2e8e",
+    "filename": "red_fox-06.jpg",
+    "processing_status": "completed",
+    "subject": "red fox",
+    "category": "animal",
+    "activity": "standing upright",
+    "environment": "mossy forest",
+    "interactions": [],
+    "attributes": [
+      "red fur",
+      "pointed ears",
+      "standing on grass"
+    ],
+    "caption": "A red fox is standing upright in a mossy forest.",
+    "confidence": 0.95
+  },
+  {
+    "id": "f60c3619-f308-5d38-ac97-e6d4c8a39517",
+    "filename": "red_fox-07.jpg",
+    "processing_status": "completed",
+    "subject": "red fox",
+    "category": "animal",
+    "activity": "running",
+    "environment": "grassy meadow",
+    "interactions": [],
+    "attributes": [
+      "red fur",
+      "wild animal",
+      "one fox"
+    ],
+    "caption": "A red fox is running across a grassy meadow.",
+    "confidence": 0.95
+  },
+  {
+    "id": "4df1f524-711a-5797-a579-ae00d958457f",
+    "filename": "red_fox-08.jpg",
+    "processing_status": "completed",
+    "subject": "two red foxes and pups",
+    "category": "animal",
+    "activity": "sitting",
+    "environment": "grassy meadow",
+    "interactions": [],
+    "attributes": [
+      "red fur",
+      "two adult foxes",
+      "four pups",
+      "one pup with a red collar"
+    ],
+    "caption": "Two red foxes and their four pups are sitting in a grassy meadow.",
+    "confidence": 0.95
+  },
+  {
+    "id": "cd00b5e4-de2a-53e1-8d3f-da490ba1d1f6",
+    "filename": "red_fox-09.jpg",
+    "processing_status": "completed",
+    "subject": "red fox",
+    "category": "animal",
+    "activity": "feeding",
+    "environment": "snowy field",
+    "interactions": [],
+    "attributes": [
+      "red fur",
+      "snowy ground",
+      "dead animal"
+    ],
+    "caption": "A red fox is feeding on a dead animal in a snowy field.",
+    "confidence": 0.95
+  },
+  {
+    "id": "7781cac8-4322-5c5a-b114-b49d24bf8733",
+    "filename": "red_fox-10.jpg",
+    "processing_status": "completed",
+    "subject": "red fox",
+    "category": "animal",
+    "activity": "looking at viewer",
+    "environment": "outdoor setting",
+    "interactions": [],
+    "attributes": [
+      "red fur",
+      "white markings on chest",
+      "long bushy tail",
+      "large ears"
+    ],
+    "caption": "A red fox is looking directly at the viewer.",
+    "confidence": 0.98
+  },
+  {
+    "id": "85277b65-be27-5c09-999b-41d8191d0975",
+    "filename": "wolf-01.jpg",
+    "processing_status": "completed",
+    "subject": "gray wolf and pups",
+    "category": "animal",
+    "activity": "standing",
+    "environment": "snowy field",
+    "interactions": [],
+    "attributes": [
+      "gray fur",
+      "brown fur",
+      "multiple wolves"
+    ],
+    "caption": "A group of gray wolves and pups stand in a snowy field.",
+    "confidence": 0.95
+  },
+  {
+    "id": "4587cab9-cbe9-5cbe-93e6-85b490054504",
+    "filename": "wolf-02.jpg",
+    "processing_status": "completed",
+    "subject": "gray wolf",
+    "category": "animal",
+    "activity": "standing upright",
+    "environment": "mossy forest",
+    "interactions": [],
+    "attributes": [
+      "gray fur",
+      "yellow eyes",
+      "mossy ground"
+    ],
+    "caption": "A gray wolf stands upright in a mossy forest.",
+    "confidence": 0.95
+  },
+  {
+    "id": "d5941ff8-0f6a-555e-b536-c22f4d0f5743",
+    "filename": "wolf-03.jpg",
+    "processing_status": "completed",
+    "subject": "gray wolf and pups",
+    "category": "animal",
+    "activity": "lying down",
+    "environment": "burrow",
+    "interactions": [],
+    "attributes": [
+      "gray fur",
+      "brown fur",
+      "four pups"
+    ],
+    "caption": "A gray wolf and its four pups are lying down in a burrow.",
+    "confidence": 0.95
+  },
+  {
+    "id": "09eebb04-d511-51b0-8444-e4374d4d62ea",
+    "filename": "wolf-04.jpg",
+    "processing_status": "completed",
+    "subject": "gray wolf",
+    "category": "animal",
+    "activity": "howling",
+    "environment": "snowy field",
+    "interactions": [],
+    "attributes": [
+      "gray fur",
+      "black markings on back",
+      "standing on hind legs"
+    ],
+    "caption": "A gray wolf is howling in a snowy field.",
+    "confidence": 0.95
+  },
+  {
+    "id": "83d44021-3941-5e80-84ec-555863bfa7de",
+    "filename": "wolf-05.jpg",
+    "processing_status": "completed",
+    "subject": "gray wolf",
+    "category": "animal",
+    "activity": "running",
+    "environment": "snowy field",
+    "interactions": [],
+    "attributes": [
+      "gray fur",
+      "snow",
+      "one gray wolf"
+    ],
+    "caption": "A gray wolf runs through a snowy field.",
+    "confidence": 0.95
+  },
+  {
+    "id": "6d10d914-a647-57ca-9693-dd514369a425",
+    "filename": "wolf-06.jpg",
+    "processing_status": "completed",
+    "subject": "gray wolf",
+    "category": "animal",
+    "activity": "investigating prey",
+    "environment": "snowy field",
+    "interactions": [
+      "wolf investigating a carcass"
+    ],
+    "attributes": [
+      "gray fur",
+      "brown carcass",
+      "snowy ground"
+    ],
+    "caption": "A gray wolf investigates a brown carcass on a snowy field.",
+    "confidence": 0.95
+  },
+  {
+    "id": "e4dec0f1-e717-5f5f-b405-65bde7bc6ab2",
+    "filename": "wolf-07.png",
+    "processing_status": "completed",
+    "subject": "gray wolf and pups",
+    "category": "animal",
+    "activity": "fighting",
+    "environment": "snowy field",
+    "interactions": [
+      "gray wolf fighting with other gray wolves"
+    ],
+    "attributes": [
+      "gray fur",
+      "snow",
+      "three wolves"
+    ],
+    "caption": "Three gray wolves are fighting on a snowy field.",
+    "confidence": 0.95
+  },
+  {
+    "id": "a597808e-275a-59e9-b314-033c7835d128",
+    "filename": "wolf-08.jpg",
+    "processing_status": "completed",
+    "subject": "gray wolf",
+    "category": "animal",
+    "activity": "sleeping",
+    "environment": "forest",
+    "interactions": [],
+    "attributes": [
+      "gray fur",
+      "brown eyes",
+      "lying on ground",
+      "grass",
+      "tree trunk"
+    ],
+    "caption": "A gray wolf is sleeping on the ground near a tree trunk in a forest.",
+    "confidence": 0.95
+  },
+  {
+    "id": "a14634e8-12d0-507e-bb0f-705cc6daf45c",
+    "filename": "wolf-09.png",
+    "processing_status": "completed",
+    "subject": "gray wolf and pups",
+    "category": "animal",
+    "activity": "walking",
+    "environment": "snowy forest",
+    "interactions": [],
+    "attributes": [
+      "gray fur",
+      "three wolves"
+    ],
+    "caption": "Three gray wolves and pups walk through a snowy forest.",
+    "confidence": 0.95
+  },
+  {
+    "id": "edb8b394-2adc-5dad-8c29-3f08f2f84933",
+    "filename": "wolf-10.jpg",
+    "processing_status": "completed",
+    "subject": "gray wolf",
+    "category": "animal",
+    "activity": "standing",
+    "environment": "null",
+    "interactions": [],
+    "attributes": [
+      "gray fur",
+      "yellow eyes",
+      "black nose",
+      "thick fur"
+    ],
+    "caption": "A gray wolf is standing with yellow eyes and a black nose.",
+    "confidence": 0.95
+  }
+]
