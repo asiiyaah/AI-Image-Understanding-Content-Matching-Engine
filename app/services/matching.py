@@ -125,6 +125,9 @@ class MatchingService:
                 {
                     "subject": image.subject,
                     "category": image.category,
+                    "activity": image.activity,
+                    "environment": image.environment,
+                    "interactions": image.interactions,
                     "attributes": image.attributes,
                     "caption": image.caption,
                     "confidence": image.confidence,

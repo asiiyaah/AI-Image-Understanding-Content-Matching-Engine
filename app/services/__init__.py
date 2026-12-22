@@ -2,8 +2,13 @@ from app.services.embedding import (
     EmbeddingResult,
     EmbeddingService,
     EmbeddingServiceError,
+    IMAGE_EMBEDDING_PREFIX,
     LocalHashEmbeddingService,
     OllamaEmbeddingService,
+    POST_EMBEDDING_PREFIX,
+    build_image_embedding_text,
+    build_post_embedding_text,
+    filter_embedding_attributes,
 )
 from app.services.mismatch_guard import GuardDecision, GuardResult, MismatchGuard
 from app.services.storage import UploadTooLargeError, store_uploaded_image
@@ -22,9 +27,11 @@ __all__ = [
     "EmbeddingServiceError",
     "GuardDecision",
     "GuardResult",
+    "IMAGE_EMBEDDING_PREFIX",
     "LocalHashEmbeddingService",
     "OllamaEmbeddingService",
     "OllamaVisionService",
+    "POST_EMBEDDING_PREFIX",
     "MismatchGuard",
     "RankedImage",
     "UploadTooLargeError",
@@ -33,5 +40,8 @@ __all__ = [
     "VisionOutputValidationError",
     "VisionServiceError",
     "VectorSearchService",
+    "build_image_embedding_text",
+    "build_post_embedding_text",
+    "filter_embedding_attributes",
     "store_uploaded_image",
 ]

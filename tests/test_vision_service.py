@@ -224,3 +224,100 @@ def test_vision_service_uses_configured_or_explicit_timeout(
         pass
 
     assert seen["timeout"] == expected_timeout
+
+
+def test_vision_prompt_requests_structured_grounded_facets() -> None:
+    seen: dict = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["payload"] = json.loads(request.content)
+        return httpx.Response(
+            200,
+            json={"model": "gemma3:4b", "response": json.dumps(VALID_METADATA)},
+        )
+
+    with OllamaVisionService(
+        base_url="http://ollama.test",
+        model="gemma3:4b",
+        client=_client(handler),
+    ) as service:
+        result = service.analyze_image(b"fake-image", "image/jpeg")
+
+    prompt = seen["payload"]["prompt"]
+    for token in (
+        "activity",
+        "environment",
+        "interactions",
+        "Never invent or infer",
+        "lighting",
+    ):
+        assert token in prompt
+    assert result.metadata.activity is None
+    assert result.metadata.environment is None
+    assert result.metadata.interactions == []
+
+
+def test_vision_service_normalizes_subject_category_and_structured_facets() -> None:
+    payload = {
+        "subject": "  Brown Bear ",
+        "category": "Wildlife",
+        "activity": "  standing on hind legs  ",
+        "environment": " autumn forest ",
+        "interactions": ["  foraging near bush ", "Foraging near bush", " "],
+        "attributes": ["Brown fur", "brown fur", "  mossy rock "],
+        "caption": "  A brown bear stands upright on its hind legs in an autumn forest. ",
+        "confidence": 0.95,
+    }
+    client = _client(
+        lambda request: httpx.Response(
+            200,
+            json={"model": "gemma3:4b", "response": json.dumps(payload)},
+        )
+    )
+
+    with OllamaVisionService(
+        base_url="http://ollama.test",
+        model="gemma3:4b",
+        client=client,
+    ) as service:
+        result = service.analyze_image(b"image", "image/jpeg")
+
+    assert result.metadata.subject == "brown bear"
+    assert result.metadata.category == "animal"
+    assert result.metadata.activity == "standing on hind legs"
+    assert result.metadata.environment == "autumn forest"
+    assert result.metadata.interactions == ["foraging near bush"]
+    assert result.metadata.attributes == ["Brown fur", "mossy rock"]
+    assert (
+        result.metadata.caption
+        == "A brown bear stands upright on its hind legs in an autumn forest."
+    )
+
+
+@pytest.mark.parametrize(
+    "bad_fields",
+    [
+        {"subject": "   "},
+        {"category": "   "},
+        {"caption": "  "},
+        {"attributes": ["   "]},
+    ],
+)
+def test_vision_service_rejects_blank_normalized_fields(
+    bad_fields: dict[str, object],
+) -> None:
+    payload = {**VALID_METADATA, **bad_fields}
+    client = _client(
+        lambda request: httpx.Response(
+            200,
+            json={"model": "gemma3:4b", "response": json.dumps(payload)},
+        )
+    )
+
+    with OllamaVisionService(
+        base_url="http://ollama.test",
+        model="gemma3:4b",
+        client=client,
+    ) as service:
+        with pytest.raises(VisionOutputValidationError, match="schema validation"):
+            service.analyze_image(b"image", "image/jpeg")

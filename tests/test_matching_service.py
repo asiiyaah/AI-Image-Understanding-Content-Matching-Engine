@@ -143,3 +143,42 @@ def test_matching_service_returns_no_match_without_embedding() -> None:
     assert result.reason == "Post embedding is not available"
     assert result.suggestions == []
     assert db.commits == 0
+
+
+def test_matching_service_reconstructs_structured_and_legacy_facets() -> None:
+    post = _post()
+    enriched = _image("red fox")
+    enriched.activity = "standing alert"
+    enriched.environment = "mossy forest"
+    enriched.interactions = ["looking toward camera"]
+
+    legacy = _image("red fox")
+    legacy.activity = None
+    legacy.environment = None
+    legacy.interactions = None
+
+    captured = []
+
+    class SpyGuard(MismatchGuard):
+        def evaluate(self, post_text, image_metadata, similarity_score):
+            captured.append(image_metadata)
+            return super().evaluate(post_text, image_metadata, similarity_score)
+
+    db = FakeSession()
+    service = MatchingService(
+        vector_search=FixedVectorSearch(
+            [RankedImage(enriched, 0.91), RankedImage(legacy, 0.89)]
+        ),
+        mismatch_guard=SpyGuard(0.75, 0.70),
+    )
+
+    result = service.match_post(db, post)
+
+    assert result.decision is GuardDecision.ACCEPTED
+    assert len(captured) == 2
+    assert captured[0].activity == "standing alert"
+    assert captured[0].environment == "mossy forest"
+    assert captured[0].interactions == ["looking toward camera"]
+    assert captured[1].activity is None
+    assert captured[1].environment is None
+    assert captured[1].interactions == []

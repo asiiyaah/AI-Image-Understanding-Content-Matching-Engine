@@ -76,7 +76,10 @@ def test_post_creation_uses_ollama_embedding_and_records_usage(
 
     post = post_routes.create_post(payload, db, None)
 
-    assert embedding_service.text == "Red fox behavior\nThe behavior of red foxes"
+    assert embedding_service.text == (
+        "search_query: Title: Red fox behavior\n"
+        "Content: The behavior of red foxes"
+    )
     assert post.embedding == _embedding_result().vector
     assert db.commit_count == 1
     created_post = next(item for item in db.added if isinstance(item, Post))

@@ -9,7 +9,11 @@ from app.db.session import get_db
 from app.models.post import Post
 from app.schemas.post import PostCreate, PostImageMatchesResponse, PostResponse
 from app.services.ai_usage import build_ai_usage_record
-from app.services.embedding import EmbeddingServiceError, OllamaEmbeddingService
+from app.services.embedding import (
+    EmbeddingServiceError,
+    OllamaEmbeddingService,
+    build_post_embedding_text,
+)
 from app.services.matching import MatchingService
 
 
@@ -22,12 +26,12 @@ def create_post(
     db: Session = Depends(get_db),
     _: object = Depends(require_roles("admin", "reviewer", "user")),
 ) -> Post:
-    post_text = f"{payload.title}\n{payload.content}"
-    if not post_text.strip():
+    if not payload.title.strip() and not payload.content.strip():
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Post title and content cannot both be blank",
         )
+    post_text = build_post_embedding_text(payload.title, payload.content)
 
     post = Post(
         id=uuid4(),

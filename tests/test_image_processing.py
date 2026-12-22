@@ -176,8 +176,12 @@ def test_image_processing_persists_metadata_vector_usage_and_is_idempotent(
     assert image.caption == "A red fox standing in a forest"
     assert image.confidence == 0.4
     assert image.embedding == _embedding_result().vector
-    assert "red fox" in (embedding.text or "")
-    assert "A red fox standing in a forest" in (embedding.text or "")
+    assert embedding.text == (
+        "search_document: Subject: red fox\n"
+        "Category: animal\n"
+        "Visual attributes: forest\n"
+        "Caption: A red fox standing in a forest"
+    )
     assert [(record.operation, record.success) for record in usage_records] == [
         ("vision", True),
         ("embedding", True),
@@ -190,6 +194,47 @@ def test_image_processing_persists_metadata_vector_usage_and_is_idempotent(
     assert vision.calls == 1
     assert embedding.calls == 1
     assert len(usage_records) == 2
+
+
+def test_image_processing_persists_structured_facets_when_present(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    metadata = ImageMetadataOutput(
+        subject="gray wolf and pups",
+        category="animal",
+        activity="lying outside burrow",
+        environment="earthen burrow",
+        interactions=["adult wolf with three pups"],
+        attributes=["three pups", "Natural lighting"],
+        caption="A gray wolf lies with three pups outside an earthen burrow.",
+        confidence=0.95,
+    )
+    analysis = VisionAnalysis(
+        metadata=metadata,
+        model="gemma3:4b",
+        usage={"prompt_tokens": 12, "completion_tokens": 8},
+        low_confidence=False,
+    )
+    vision = StubVisionService(analysis=analysis)
+    embedding = StubEmbeddingService(result=_embedding_result())
+    image, _ = _setup_task(tmp_path, monkeypatch, vision, embedding)
+
+    process_image.run(str(image.id), "image/jpeg")
+
+    assert image.activity == "lying outside burrow"
+    assert image.environment == "earthen burrow"
+    assert image.interactions == ["adult wolf with three pups"]
+    assert image.attributes == ["three pups", "Natural lighting"]
+    assert embedding.text == (
+        "search_document: Subject: gray wolf and pups\n"
+        "Category: animal\n"
+        "Activity: lying outside burrow\n"
+        "Interactions: adult wolf with three pups\n"
+        "Environment: earthen burrow\n"
+        "Visual attributes: three pups\n"
+        "Caption: A gray wolf lies with three pups outside an earthen burrow."
+    )
 
 
 def test_completed_image_is_not_processed_again(

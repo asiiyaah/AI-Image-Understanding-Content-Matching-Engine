@@ -22,7 +22,11 @@ from app.db.session import SessionLocal, get_engine
 from app.models.image import Image
 from app.models.post import Post
 from app.services.ai_usage import build_ai_usage_record
-from app.services.embedding import EmbeddingServiceError, OllamaEmbeddingService
+from app.services.embedding import (
+    EmbeddingServiceError,
+    OllamaEmbeddingService,
+    build_post_embedding_text,
+)
 from app.workers.tasks import process_image
 from scripts.seed import (
     CATEGORY_SEARCHES,
@@ -101,7 +105,7 @@ def embed_missing_seed_posts(
             continue
         try:
             result = embedding_service.embed_with_usage(
-                f"{post.title}\n{post.content}"
+                build_post_embedding_text(post.title, post.content)
             )
         except EmbeddingServiceError as exc:
             db.add(

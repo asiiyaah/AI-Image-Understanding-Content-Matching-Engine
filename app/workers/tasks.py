@@ -10,7 +10,11 @@ from app.db.session import SessionLocal, get_engine
 from app.models.image import Image
 from app.schemas.image import ImageMetadataOutput
 from app.services.ai_usage import build_ai_usage_record
-from app.services.embedding import EmbeddingServiceError, OllamaEmbeddingService
+from app.services.embedding import (
+    EmbeddingServiceError,
+    OllamaEmbeddingService,
+    build_image_embedding_text,
+)
 from app.services.vision import OllamaVisionService, VisionServiceError
 from app.workers.celery_app import celery_app
 
@@ -49,9 +53,7 @@ def _record_ai_usage(
 
 
 def _image_embedding_text(metadata: ImageMetadataOutput) -> str:
-    return "\n".join(
-        [metadata.subject, metadata.category, *metadata.attributes, metadata.caption]
-    )
+    return build_image_embedding_text(metadata)
 
 
 @celery_app.task(
@@ -135,6 +137,9 @@ def process_image(self, image_id: str, mime_type: str) -> str:
 
             image.subject = analysis.metadata.subject
             image.category = analysis.metadata.category
+            image.activity = analysis.metadata.activity
+            image.environment = analysis.metadata.environment
+            image.interactions = analysis.metadata.interactions
             image.attributes = analysis.metadata.attributes
             image.caption = analysis.metadata.caption
             image.confidence = analysis.metadata.confidence

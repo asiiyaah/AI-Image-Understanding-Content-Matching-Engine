@@ -117,7 +117,8 @@ def test_seed_post_embedding_skips_existing_vectors_and_records_usage() -> None:
     assert embedded_count == 1
     assert len(embedding_service.calls) == 1
     assert embedding_service.calls[0] == (
-        "Red fox behavior\nThe behavior of red foxes"
+        "search_query: Title: Red fox behavior\n"
+        "Content: The behavior of red foxes"
     )
     assert pending.embedding == _embedding_result().vector
     assert db.commit_count == 1

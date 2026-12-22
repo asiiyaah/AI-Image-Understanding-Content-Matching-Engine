@@ -1,16 +1,185 @@
+from collections.abc import Sequence
+from dataclasses import dataclass
 import hashlib
 import math
 import os
-from typing import Protocol
-
-
-from dataclasses import dataclass
-import math
+import re
 from typing import Any, Protocol
 
 import httpx
 
 from app.core.config import get_settings
+from app.schemas.image import ImageMetadataOutput
+
+
+IMAGE_EMBEDDING_PREFIX = "search_document:"
+POST_EMBEDDING_PREFIX = "search_query:"
+
+_BOILERPLATE_ATTRIBUTES: frozenset[str] = frozenset(
+    {
+        "black fur",
+        "blurred background",
+        "bokeh",
+        "bright daylight",
+        "brown fur",
+        "close up",
+        "close up portrait",
+        "close up shot",
+        "dark background",
+        "daylight",
+        "detailed fur texture",
+        "eye contact with camera",
+        "focused gaze",
+        "full body shot",
+        "fur texture",
+        "furry",
+        "golden fur",
+        "golden light",
+        "gray and brown fur",
+        "gray fur",
+        "grey and brown fur",
+        "grey fur",
+        "high resolution",
+        "intense eyes",
+        "intense gaze",
+        "large ears",
+        "large size",
+        "looking at camera",
+        "looking at viewer",
+        "looking directly at the camera",
+        "medium shot",
+        "natural light",
+        "natural lighting",
+        "natural outdoor setting",
+        "orange fur",
+        "outdoor setting",
+        "outdoors",
+        "portrait shot",
+        "red fur",
+        "shallow depth of field",
+        "sharp focus",
+        "small size",
+        "soft lighting",
+        "sunny day",
+        "tan fur",
+        "warm lighting",
+        "white fur",
+        "wide shot",
+        "yellow eyes",
+    }
+)
+_NON_MEANINGFUL_VALUES: frozenset[str] = frozenset(
+    {"", "none", "n a", "na", "null", "unknown"}
+)
+
+
+def _clean_text(value: str) -> str:
+    return " ".join(value.split())
+
+
+def _normalize_attribute_key(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", value.lower()).strip()
+
+
+def _is_meaningful_text(value: str | None) -> str | None:
+    if value is None:
+        return None
+    cleaned = _clean_text(value)
+    if not cleaned:
+        return None
+    if _normalize_attribute_key(cleaned) in _NON_MEANINGFUL_VALUES:
+        return None
+    return cleaned
+
+
+def filter_embedding_attributes(attributes: Sequence[str]) -> list[str]:
+    """Filter generic camera, lighting, and physical-appearance boilerplate attributes."""
+    filtered: list[str] = []
+    seen: set[str] = set()
+    for raw in attributes:
+        cleaned = _clean_text(raw)
+        if not cleaned:
+            continue
+        key = _normalize_attribute_key(cleaned)
+        if not key or key in _BOILERPLATE_ATTRIBUTES or key in seen:
+            continue
+        seen.add(key)
+        filtered.append(cleaned)
+    return filtered
+
+
+def _dedupe_meaningful_items(items: Sequence[str]) -> list[str]:
+    cleaned_items: list[str] = []
+    seen: set[str] = set()
+    for raw in items:
+        meaningful = _is_meaningful_text(raw)
+        if meaningful is None:
+            continue
+        key = _normalize_attribute_key(meaningful)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        cleaned_items.append(meaningful)
+    return cleaned_items
+
+
+def build_image_embedding_text(
+    metadata: ImageMetadataOutput,
+    *,
+    include_prefix: bool = True,
+) -> str:
+    """Build a labeled natural-language document string for image embedding."""
+    subject = _clean_text(metadata.subject)
+    category = _clean_text(metadata.category)
+    caption = _clean_text(metadata.caption)
+    if not subject or not category or not caption:
+        raise ValueError("Image subject, category, and caption must not be empty")
+
+    activity = _is_meaningful_text(metadata.activity)
+    interactions = _dedupe_meaningful_items(metadata.interactions)
+    environment = _is_meaningful_text(metadata.environment)
+    attributes = filter_embedding_attributes(metadata.attributes)
+
+    lines = [
+        f"Subject: {subject}",
+        f"Category: {category}",
+    ]
+    if activity is not None:
+        lines.append(f"Activity: {activity}")
+    if interactions:
+        lines.append(f"Interactions: {', '.join(interactions)}")
+    if environment is not None:
+        lines.append(f"Environment: {environment}")
+    if attributes:
+        lines.append(f"Visual attributes: {', '.join(attributes)}")
+    lines.append(f"Caption: {caption}")
+    body = "\n".join(lines)
+    if include_prefix:
+        return f"{IMAGE_EMBEDDING_PREFIX} {body}"
+    return body
+
+
+def build_post_embedding_text(
+    title: str,
+    content: str,
+    *,
+    include_prefix: bool = True,
+) -> str:
+    """Build a labeled query string for post embedding."""
+    clean_title = _clean_text(title)
+    clean_content = _clean_text(content)
+    if not clean_title and not clean_content:
+        raise ValueError("Post title and content must not both be empty")
+
+    lines: list[str] = []
+    if clean_title:
+        lines.append(f"Title: {clean_title}")
+    if clean_content:
+        lines.append(f"Content: {clean_content}")
+    body = "\n".join(lines)
+    if include_prefix:
+        return f"{POST_EMBEDDING_PREFIX} {body}"
+    return body
 
 
 class EmbeddingServiceError(RuntimeError):
