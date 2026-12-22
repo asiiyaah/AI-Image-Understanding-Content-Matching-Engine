@@ -4,16 +4,17 @@
 
 The project has completed its foundation, core matching/review components,
 licensed seed corpus, Phase 17 asynchronous image processing, and Phase 18 real
-post embeddings plus seed-corpus processing tooling. The live seed run verified
-post embeddings and processed 10 of 40 images. The one-image end-to-end check
-succeeded for a red fox; a second, pre-existing queued wolf task also completed
-before the worker was stopped. The remaining work is to finish the image batch,
-verify live matching/review behavior, and record measured evaluation results.
+post embeddings plus seed-corpus processing tooling. All 10 evaluation posts
+have embeddings, and 27 of 40 seed images have completed processing. The
+one-image end-to-end check succeeded for a red fox; pre-existing queued work
+also processed other images. The batch is currently stopped, with 13 images
+remaining.
 
-The image batch was slow on CPU: observed vision requests took about 3.5–5.5
-minutes per image. Vision requests now use the configurable
-`VISION_TIMEOUT_SECONDS` setting, which defaults to 600 seconds. The Celery
-worker and seed-processing command are not currently running.
+The image batch was CPU-bound: observed vision requests took about 2.5–5.5
+minutes per image. Processing 17 additional images took about 55 minutes.
+Vision requests use the configurable `VISION_TIMEOUT_SECONDS` setting, which
+defaults to 600 seconds. The Celery worker and seed-processing command are not
+currently running.
 
 The target scenario remains the fox/wolf mismatch:
 
@@ -71,14 +72,14 @@ capstone-ready workflow:
    the locally installed `nomic-embed-text` model. A failed embedding attempt
    using the previously configured model was recorded in `AIUsage`; it
    happened before any image tasks were queued.
-3. At the latest database check on 2026-12-03, 10 of 40 seed images were
-   `completed` with embeddings and 30 remained `queued`; no image records were
-   marked `failed` or left `processing`. The database recorded 10 successful
-   vision calls and 10 successful image-embedding calls. The live end-to-end
-   check passed for `red_fox-10.jpg`; one pre-existing queued wolf task also
-   completed because the Redis queue already contained pending work. The
-   worker was shut down and no Celery worker or seed-processing process is
-   running.
+3. At the latest database check on 2026-12-03, 27 of 40 seed images were
+   `completed` with embeddings and 13 remained `queued`; no image records were
+   marked `failed` or left `processing`. The database recorded 27 successful
+   vision calls and 27 successful image-embedding calls. The live end-to-end
+   check passed for `red_fox-10.jpg`; pre-existing queued work also completed
+   other images. The worker was stopped at the user's request. Redis retained
+   12 ready tasks and one unacked delivery; no Celery worker or seed-processing
+   process is running.
 4. The evaluation runner now exists and reports guarded top-1 accuracy,
    precision among accepted matches, raw vector rank-1 accuracy, rejected
    candidates, no-confident-match results, and per-example failure reasons.
@@ -102,8 +103,9 @@ capstone-ready workflow:
   confidence 0.95, a 768-dimensional embedding, successful vision/embedding
   usage records, and `completed` status. One pre-existing queued wolf task
   also completed before worker shutdown.
-- Run `python scripts/process_seed.py` to process the 30 images still
-  queued; verify all 40 image records have valid metadata and embeddings.
+- Before restarting a worker, inspect the one unacked Redis delivery to avoid
+  duplicate work. Then resume processing the 13 images still queued and verify
+  all 40 image records have valid metadata and embeddings.
 - Run the flow from image upload through completed processing to post matching.
 - Verify the fox post ranks a suitable fox image and that a wolf candidate is
   rejected with the expected mismatch explanation.
@@ -155,8 +157,8 @@ capstone-ready workflow:
   and attributable AI usage.
 - Live checks verified the installed Nomic model returns 768 dimensions and
   Gemma 3 4B returns schema-valid metadata. The latest persisted corpus state
-  is 10/10 posts embedded and 10/40 images completed; image processing is
-  stopped before the remaining batch.
+  is 10/10 posts embedded and 27/40 images completed; image processing is
+  stopped with 13 images queued.
 - Vision timeout configuration now defaults to 600 seconds, is overridable
   with `VISION_TIMEOUT_SECONDS`, and was verified to reach the HTTP client.
   Timeout/configuration and image-processing tests passed: **26 passed**.

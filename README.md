@@ -1,181 +1,113 @@
 # AI Image Understanding & Content Matching Engine
 
-An AI-powered backend that understands image content, matches images to written posts using semantic similarity, and rejects incorrect recommendations through a mismatch guard.
+An AI-powered backend that describes images, matches them to written posts with semantic similarity, and applies a mismatch guard before presenting suggestions for human review.
 
-## Problem
+## Objectives
 
-Content teams may have many images and written posts but still need to manually decide which image belongs with which post. A simple similarity search can return a visually or semantically related image that is still factually wrong.
+Content teams may have many images and posts but still need to choose suitable images manually. Similarity alone can rank a related but factually mismatched image. This project demonstrates a backend pipeline that extracts image metadata, embeds image descriptions and post text, ranks images, checks category/species compatibility and confidence, and records review decisions.
 
-Example:
-
-- Post: `The behavior of red foxes`
-- Candidate A: red fox image
-- Candidate B: gray wolf image
-- A similarity-only system may rank the wolf highly.
-- This system adds a mismatch guard that checks the candidate against the expected subject and confidence before recommending it.
-
-## Core Features
-
-1. **Image understanding** — process an image with a vision model and store validated metadata such as subject, category, attributes, caption, and confidence.
-2. **Semantic matching** — embed image descriptions and post content, then rank candidate images by semantic similarity.
-3. **Mismatch guard** — reject candidates that fail subject/category/confidence checks and explain the rejection.
-4. **Async AI processing** — run vision and embedding work in background jobs instead of blocking API requests.
-5. **Human review** — approve or reject recommendations and inspect why a candidate was selected or rejected.
-
-## Architecture
+## Architecture and responsibilities
 
 ```text
-Image Upload ──► API ──► Database
-                      │
-                      └──► Background Worker
-                              │
-                              ├── Vision Model
-                              │       └── Structured Metadata
-                              │
-                              └── Embedding Model
-                                      └── Vector Storage
-
-Post ─────────► Embedding ───────────────┐
-                                         ▼
-                                  Similarity Ranking
-                                         │
-                                         ▼
-                                  Mismatch Guard
-                                    /          \
-                                  PASS         FAIL
-                                   │             │
-                                   ▼             ▼
-                              Suggestion     Explanation
-                                   │
-                                   ▼
-                              Human Review
+Image upload -> FastAPI -> PostgreSQL record -> Celery/Redis worker
+                                            |-> Ollama vision -> validated facets
+                                            |-> Ollama embeddings -> pgvector
+Post create -> Ollama embedding -> PostgreSQL
+Post match -> cosine vector search -> mismatch guard -> suggestion -> review API
 ```
 
-## Tech Stack
+- `app/api/v1/`: image, post, auth, and suggestion/review routes.
+- `app/services/vision.py`: structured vision requests and Pydantic validation.
+- `app/services/embedding.py`: image/post embedding text and Ollama embedding client.
+- `app/services/vector_search.py`: cosine-distance ranking over completed images.
+- `app/services/mismatch_guard.py`: category/species, confidence, and similarity decisions with reasons.
+- `app/workers/`: Celery task setup and asynchronous image processing/retry handling.
+- `app/models/`, `alembic/`: persistence models and migrations.
+- `scripts/`: corpus seeding, seed processing, and evaluation.
 
-- Python + FastAPI
-- PostgreSQL
-- SQLAlchemy + Alembic
-- Redis + Celery
-- Vision model for structured image understanding
-- Embedding model + pgvector
-- Pydantic for response validation
-- Pytest
+## Technology stack
 
-## Planned API
+Python, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL with pgvector, Redis, Celery, Ollama (vision and embedding models), and pytest.
 
-```text
-POST /api/v1/images
-GET  /api/v1/images/{id}
-POST /api/v1/posts
-GET  /api/v1/posts/{id}/images
-GET  /api/v1/suggestions/{id}
-POST /api/v1/suggestions/{id}/approve
-POST /api/v1/suggestions/{id}/reject
-GET  /health
-```
+## Setup and configuration
 
-## Project Structure
-
-```text
-app/
-├── api/v1/       # HTTP routes
-├── core/         # configuration and shared application logic
-├── db/           # database session and setup
-├── models/       # SQLAlchemy models
-├── schemas/      # Pydantic request/response schemas
-├── services/     # matching, AI, guard, and review logic
-├── workers/      # Celery/background tasks
-└── main.py       # FastAPI application
-
-tests/            # automated tests
-seed_data/        # reproducible demo images/posts/data
-scripts/          # setup and seed helpers
-docs/             # design notes and evidence
-```
-
-## Reproducible Demo Corpus
-
-The seed command downloads 40 JPEG, PNG, or WebP images from Wikimedia Commons:
-10 each for red foxes, gray wolves, domestic dogs, and bears. It accepts only
-CC0, public-domain, CC BY, or CC BY-SA files and records the source, license,
-and creator in `seed_data/manifest.json`. Downloaded images are kept locally in
-`seed_data/images/` and are not committed.
-
-The labeled evaluation posts and their expected image filenames are in
-`seed_data/evaluation.json`. To seed the corpus:
+Create an environment and install dependencies:
 
 ```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+On macOS/Linux, activate with `source .venv/bin/activate` and copy `.env.example` to `.env` with `cp`.
+
+Set `DATABASE_URL`, `REDIS_URL`, and a non-empty `JWT_SECRET_KEY` in `.env`. Defaults/configuration include `OLLAMA_BASE_URL`, `VISION_MODEL`, `EMBEDDING_MODEL`, `EMBEDDING_DIMENSION`, `SIMILARITY_THRESHOLD`, `CONFIDENCE_THRESHOLD`, and `UPLOAD_DIR`. The supplied Compose PostgreSQL service is exposed on host port 5433; align `DATABASE_URL` with that port. Keep `.env` private.
+
+## Database, models, seed corpus, and processing
+
+Start PostgreSQL and Redis, install the required local models, then migrate and seed:
+
+```powershell
+docker compose up -d
 ollama pull gemma3:4b
 ollama pull nomic-embed-text
-docker compose up -d
 alembic upgrade head
 python scripts/seed.py
 ```
 
-For a download without database inserts, use `python scripts/seed.py --download-only`.
-The first successful download pins source URLs in the manifest; use
-`python scripts/seed.py --refresh` to choose a new Commons result set.
+The seed corpus has 40 licensed Wikimedia images (10 each: red fox, gray wolf, dog, bear), with source/license/creator details in `seed_data/manifest.json`. The labeled set is `seed_data/evaluation.json` (10 posts). `python scripts/seed.py --download-only` downloads without database inserts. `--refresh` searches for a new corpus and should not be used when preserving the current pinned dataset.
 
-## Development Status
+Start a Celery worker in a separate terminal, then process seed posts/images:
 
-Core APIs, vector search, mismatch guard, review routes, and the seed mechanism
-are implemented. Post creation now uses Ollama embeddings; image uploads
-enqueue a Celery task for vision analysis, image embedding, metadata persistence,
-and AI usage tracking. Run `python scripts/process_seed.py` with local Ollama
-and a Celery worker running to embed the evaluation posts and process existing
-seed images. This path is covered by automated tests, but has not yet been run
-against live models. End-to-end matching verification and evaluation results
-remain in progress; seeded images initially enter the database with `queued`
-status.
-
-## Local Setup
-
-```bash
-git clone <repository-url>
-cd ai-image-matching-engine
-python -m venv .venv
-# Windows
-.venv\\Scripts\\activate
-# macOS/Linux
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
+```powershell
+celery -A app.workers.celery_app.celery_app worker --loglevel=info
+python scripts/process_seed.py
 ```
 
-Run the API:
+The processing script embeds missing evaluation posts, queues unfinished seed images, skips completed images, waits for outcomes, and reports failures. Image uploads enqueue work after the API stores the image record.
 
-```bash
+## Run the API
+
+```powershell
 uvicorn app.main:app --reload
 ```
 
-Health check:
+Health endpoint: `GET http://localhost:8000/health`. Interactive API documentation is available at `/docs`.
 
-```text
-GET http://localhost:8000/health
+## Evaluation and tests
+
+With the database populated and all seed images completed with embeddings and all evaluation posts embedded, run:
+
+```powershell
+python -m scripts.evaluate
 ```
 
-## Scope
+Run automated tests with:
 
-The core system is intentionally small: one vision model, one embedding model, a small image corpus, a matching pipeline, a mismatch guard, and a review API. No full frontend is required.
+```powershell
+pytest
+```
 
-## Capstone Concepts
+Tests include mocked unit coverage for schemas, vision/embedding clients, vector search, guard behavior, background processing, review routes, and evaluation calculations. They are not equivalent to live end-to-end proof for every acceptance probe.
 
-| Concept | Implementation |
-|---|---|
-| API endpoints | FastAPI routes for images, posts, suggestions, and review |
-| Database | PostgreSQL persistence for image metadata, posts, embeddings, and suggestions |
-| Background jobs | Celery + Redis for asynchronous AI processing |
-| LLM integration | Vision model produces validated structured image metadata |
-| Authentication | JWT-protected management and review endpoints |
+## Measured evaluation result
 
-## 10x Goal
+The measured run over the 10 labeled examples reported:
 
-Reduce the time needed to find a suitable image for a written post by automatically understanding the content, ranking candidates, and rejecting incorrect matches.
+| Measure | Result |
+|---|---:|
+| Evaluation examples | 10 |
+| Correct guarded top-1 matches | 4/10 |
+| Guarded top-1 accuracy | 40% |
+| Precision among accepted matches | 40% |
+| Accepted matches | 10 |
+| Rejected candidates | 300 |
+| Rejected results | 0 |
+| No-confident-match results | 0 |
 
-## Important Rules
+The evaluation uses one expected image per post. Some posts have multiple visually relevant candidates, so exact-label top-1 scoring can count a relevant alternative as incorrect. These results show limitations in this small evaluation set and do not establish production-level retrieval accuracy. The run does not demonstrate a rejected-result or no-confident-match outcome. Do not interpret the candidate rejection count as 300 rejected posts: it counts candidates across the evaluated searches.
 
-- Keep API keys and credentials in environment variables.
-- Do not commit `.env` or secrets.
-- Use a small reproducible demo dataset.
-- Keep the core implementation within the capstone scope.
+## Scope and limitations
+
+The project is a backend capstone demonstration; a full frontend is outside scope. Matching quality is limited by the 10-example single-label evaluation, metadata errors/uncertainty, embedding ranking, and a guard focused primarily on species/category compatibility rather than complete activity/environment agreement. AI usage calls are recorded; local Ollama calls have zero monetary cost in the current usage records, so this is not monetary cost measurement.
