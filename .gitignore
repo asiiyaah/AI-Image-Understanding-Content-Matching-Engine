@@ -5,3 +5,13 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 seed_data/images/
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Runtime uploads and temporary seed-image reconciliation output
+uploads/
+.image-reconcile-stage-*/
+seed_data/image-reconcile-backup-*/

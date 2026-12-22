@@ -2,6 +2,10 @@
 
 This log summarizes the project work reflected in the repository. It does not assign dates or claim live verification where only tests or code are available.
 
+## AI assistance disclosure
+
+AI tools were used selectively to review implementation approaches, help troubleshoot issues, examine test and evaluation evidence, and refine project documentation. Suggestions were reviewed and validated before use rather than accepted blindly. Project implementation, technical decisions, code integration, and validation were carried out by the project author.
+
 ## Initial scope and architecture
 
 - Defined a backend image-to-post matching service focused on image understanding, semantic retrieval, mismatch rejection, and human review.
